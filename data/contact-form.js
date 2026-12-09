@@ -19,6 +19,9 @@
       '<div class="field"><label for="f-nom">Nom <span class="req">*</span></label>' +
       '<input type="text" id="f-nom" name="entry.1662093808" autocomplete="family-name" required></div>' +
 
+      '<div class="field full"><label for="f-email">E-mail <span class="req">*</span></label>' +
+      '<input type="email" id="f-email" name="entry.1814931808" autocomplete="email" placeholder="ton@email.com" required></div>' +
+
       '<div class="field"><label for="f-naissance">Date de naissance <span class="req">*</span></label>' +
       '<input type="date" id="f-naissance" autocomplete="bday" required></div>' +
 
@@ -72,7 +75,9 @@
     if (!form.checkValidity()) {
       var first = form.querySelector(':invalid');
       msg.className = 'form-msg error';
-      msg.textContent = 'Merci de remplir tous les champs obligatoires.';
+      msg.textContent = (first && first.type === 'email' && first.value)
+        ? 'Merci de saisir une adresse e-mail valide.'
+        : 'Merci de remplir tous les champs obligatoires.';
       if (first) first.focus();
       return;
     }

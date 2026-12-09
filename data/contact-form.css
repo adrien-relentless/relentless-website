@@ -21,7 +21,7 @@
 }
 .req { color: var(--accent); }
 
-input[type=text], input[type=date], textarea {
+input[type=text], input[type=email], input[type=date], textarea {
   width: 100%;
   background: var(--dark);
   border: 1px solid rgba(255,255,255,0.14);
