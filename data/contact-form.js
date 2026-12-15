@@ -5,6 +5,12 @@
 (function () {
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfe8ihrf56hAc4KGSXbfT6OlhRLCJeBnD7Zys1GTE1ZpxFj7w';
   var DATE_ENTRY = 'entry.97006698';
+  /* Anti-spam : question « Source (ne pas remplir) » du Google Form, remplie ici avec « site ».
+     Un script Apps Script attaché au Form n'envoie le mail aux coachs que si Source = site
+     (les robots qui postent directement sur Google Forms ne la remplissent pas). */
+  var SOURCE_ENTRY = 'entry.507718382';
+  var MIN_DELAY_MS = 3000; // un humain met plus de 3 s à remplir le formulaire
+  var loadedAt = Date.now();
 
   var root = document.getElementById('contact-form');
   if (!root) return;
@@ -53,6 +59,12 @@
         '<label class="choice"><input type="radio" name="entry.859982271" value="Pas de préférence"><span>Pas de préférence</span></label>' +
       '</div></fieldset>' +
     '</div>' +
+    '<input type="hidden" name="' + SOURCE_ENTRY + '" value="site">' +
+    /* Pot de miel : champ invisible pour les humains, rempli par les robots */
+    '<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">' +
+      '<label for="f-website">Ne pas remplir</label>' +
+      '<input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">' +
+    '</div>' +
     '<button type="submit" class="btn-primary" id="submitBtn">Envoyer ma demande</button>' +
     '<p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>' +
     '</form>' +
@@ -82,7 +94,14 @@
       return;
     }
 
+    // Robot probable (pot de miel rempli ou envoi trop rapide) : on affiche le succès sans rien envoyer
+    if (document.getElementById('f-website').value || Date.now() - loadedAt < MIN_DELAY_MS) {
+      card.classList.add('sent');
+      return;
+    }
+
     var data = new URLSearchParams(new FormData(form));
+    data.delete('website');
     var d = document.getElementById('f-naissance').value.split('-'); // AAAA-MM-JJ
     data.append(DATE_ENTRY + '_year', d[0]);
     data.append(DATE_ENTRY + '_month', String(parseInt(d[1], 10)));
@@ -100,7 +119,7 @@
         btn.disabled = false;
         btn.textContent = 'Envoyer ma demande';
         msg.className = 'form-msg error';
-        msg.innerHTML = 'L\'envoi a échoué. Réessaie, ou <a href="' + FORM_URL + '/viewform" target="_blank" rel="noopener">remplis le formulaire directement sur Google Forms</a>.';
+        msg.innerHTML = 'L\'envoi a échoué. Réessaie, ou <a href="' + FORM_URL + '/viewform?usp=pp_url&' + SOURCE_ENTRY + '=site" target="_blank" rel="noopener">remplis le formulaire directement sur Google Forms</a>.';
       });
   });
 })();
